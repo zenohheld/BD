@@ -18,6 +18,34 @@ const db = {};
 db.Sequelize = Sequelize;
 db.sequelize = sequelize;
 
-db.tutorials = require("./tutorial.model.js")(sequelize, Sequelize);
+db.bookCategories = require("./book-category.model.js")(sequelize, Sequelize);
+db.books = require("./book.model.js")(sequelize, Sequelize);
+db.customers = require("./customer.model.js")(sequelize, Sequelize);
+db.pricelists = require("./pricelist.model.js")(sequelize, Sequelize);
+db.orders = require("./order.model.js")(sequelize, Sequelize);
+db.pricelistItems = require("./pricelist-item.model.js")(sequelize, Sequelize);
+db.orderItems = require("./order-item.model.js")(sequelize, Sequelize);
+
+// Ассоциации (внешние ключи)
+db.books.belongsTo(db.bookCategories, { foreignKey: "categoryId", onDelete: "RESTRICT" });
+db.bookCategories.hasMany(db.books, { foreignKey: "categoryId" });
+
+db.orders.belongsTo(db.customers, { foreignKey: "customerId", onDelete: "RESTRICT" });
+db.customers.hasMany(db.orders, { foreignKey: "customerId" });
+
+db.orders.belongsTo(db.pricelists, { foreignKey: "pricelistId", onDelete: "RESTRICT" });
+db.pricelists.hasMany(db.orders, { foreignKey: "pricelistId" });
+
+db.pricelistItems.belongsTo(db.pricelists, { foreignKey: "pricelistId", onDelete: "RESTRICT" });
+db.pricelists.hasMany(db.pricelistItems, { foreignKey: "pricelistId" });
+
+db.pricelistItems.belongsTo(db.books, { foreignKey: "bookId", onDelete: "RESTRICT" });
+db.books.hasMany(db.pricelistItems, { foreignKey: "bookId" });
+
+db.orderItems.belongsTo(db.orders, { foreignKey: "orderId", onDelete: "RESTRICT" });
+db.orders.hasMany(db.orderItems, { foreignKey: "orderId" });
+
+db.orderItems.belongsTo(db.books, { foreignKey: "bookId", onDelete: "RESTRICT" });
+db.books.hasMany(db.orderItems, { foreignKey: "bookId" });
 
 module.exports = db;
