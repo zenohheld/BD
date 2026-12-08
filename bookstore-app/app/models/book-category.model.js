@@ -13,10 +13,5 @@ module.exports = (sequelize, Sequelize) => {
     }
   });
 
-  BookCategory.belongsTo(BookCategory, {
-    foreignKey: "parentCategoryId",
-    as: "parentCategory"
-  });
-
   return BookCategory;
 };

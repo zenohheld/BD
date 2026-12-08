@@ -1,3 +1,5 @@
+const { DataTypes } = require("sequelize");
+
 module.exports = (sequelize, Sequelize) => {
   const PricelistItem = sequelize.define("pricelistitem", {
     pricelistId: {
@@ -9,11 +11,11 @@ module.exports = (sequelize, Sequelize) => {
       primaryKey: true
     },
     price: {
-      type: Sequelize.DECIMAL(10, 2),
+      type: DataTypes.DECIMAL(10, 2),
       allowNull: false
     },
     discountPct: {
-      type: Sequelize.DECIMAL(5, 2),
+      type: DataTypes.DECIMAL(5, 2),
       allowNull: false,
       defaultValue: 0
     }

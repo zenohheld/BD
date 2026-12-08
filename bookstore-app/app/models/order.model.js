@@ -1,3 +1,5 @@
+const { DataTypes } = require("sequelize");
+
 module.exports = (sequelize, Sequelize) => {
   const Order = sequelize.define("order", {
     customerId: {
@@ -9,18 +11,18 @@ module.exports = (sequelize, Sequelize) => {
       allowNull: false
     },
     orderDate: {
-      type: Sequelize.DATEONLY,
+      type: DataTypes.DATEONLY,
       allowNull: false
     },
     createdTime: {
-      type: Sequelize.TIME,
+      type: DataTypes.TIME,
       allowNull: false
     },
     paymentTime: {
-      type: Sequelize.TIME
+      type: DataTypes.TIME
     },
     deliveryTime: {
-      type: Sequelize.TIME
+      type: DataTypes.TIME
     },
     deliveryMethod: {
       type: Sequelize.STRING(30),
