@@ -51,6 +51,32 @@ exports.findAll = (req, res) => {
     });
 };
 
+// Retrieve paged list of Books (Lab 13 — Pager)
+exports.findAllPaged = async (req, res) => {
+  const page = Math.max(parseInt(req.query.page, 10) || 1, 1);
+  const size = Math.max(parseInt(req.query.size, 10) || 10, 1);
+  const offset = (page - 1) * size;
+
+  try {
+    const { count, rows } = await Book.findAndCountAll({
+      limit: size,
+      offset: offset,
+      order: [["id", "ASC"]]
+    });
+
+    res.json({
+      totalItems: count,
+      totalPages: Math.ceil(count / size),
+      currentPage: page,
+      pageSize: size,
+      items: rows
+    });
+  } catch (error) {
+    console.error("Error fetching paged books:", error);
+    res.status(500).json({ message: "Internal server error" });
+  }
+};
+
 // Find a single Book with an id
 exports.findOne = (req, res) => {
   const id = req.params.id;
