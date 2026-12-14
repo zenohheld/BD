@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const Pricelist = db.pricelists;
 const Op = db.Sequelize.Op;
 
@@ -67,5 +68,32 @@ exports.deleteAll = (req, res) => {
     .then(nums => res.send({ message: `${nums} Pricelists were deleted successfully!` }))
     .catch(err => res.status(500).send({
       message: err.message || "Some error occurred while removing all Pricelists."
+    }));
+};
+
+// Raw SQL 8: Получить каталог книг и итоговые цены для прайс-листа
+exports.getPricelistBooks = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    `SELECT b.id AS "bookId",
+            b.title,
+            b.author,
+            b.isbn,
+            pi.price,
+            pi.discount_pct AS "discountPct",
+            ROUND(pi.price * (1 - pi.discount_pct / 100.0), 2) AS "finalPrice"
+     FROM pricelistitems pi
+     JOIN books b ON b.id = pi.book_id
+     WHERE pi.pricelist_id = :id
+     ORDER BY b.title`,
+    {
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Some error occurred while getting pricelist books."
     }));
 };

@@ -1,5 +1,7 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const Book = db.books;
+const BookCategory = db.bookCategories;
 const Op = db.Sequelize.Op;
 
 // Create and Save a new Book
@@ -132,6 +134,96 @@ exports.deleteAll = (req, res) => {
     .catch(err => {
       res.status(500).send({
         message: err.message || "Some error occurred while removing all Books."
+      });
+    });
+};
+
+// Raw SQL 1: Получить название категории книги по id книги
+exports.getBookCategoryName = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    "SELECT bc.name FROM bookcategories bc LEFT JOIN books b ON bc.id = b.category_id WHERE b.id = :id",
+    {
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => {
+      res.send({ name: result[0] ? result[0].name : "NO_CATEGORY_ERROR" });
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting book category name."
+      });
+    });
+};
+
+// Raw SQL 2: Получить полный объект модели BookCategory для заданной книги (mapToModel)
+exports.getBookCategory = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    "SELECT bc.* FROM bookcategories bc LEFT JOIN books b ON bc.id = b.category_id WHERE b.id = :id",
+    {
+      model: BookCategory,
+      mapToModel: true,
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => {
+      if (result[0]) {
+        res.send(result[0]);
+      } else {
+        res.status(404).send({ message: `Category for Book id=${id} was not found.` });
+      }
+    })
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while getting book category."
+      });
+    });
+};
+
+// Raw SQL 3: Получить все книги заданной категории (mapToModel)
+exports.findByCategory = (req, res) => {
+  const categoryId = req.params.categoryId;
+
+  db.sequelize.query(
+    "SELECT b.* FROM books b WHERE b.category_id = :categoryId ORDER BY b.id",
+    {
+      model: Book,
+      mapToModel: true,
+      replacements: { categoryId: categoryId },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while retrieving books by category."
+      });
+    });
+};
+
+// Raw SQL 4: Поиск книг по автору (ILIKE + mapToModel)
+exports.findByAuthor = (req, res) => {
+  const author = req.params.author;
+
+  db.sequelize.query(
+    "SELECT b.* FROM books b WHERE b.author ILIKE :author ORDER BY b.publish_year DESC",
+    {
+      model: Book,
+      mapToModel: true,
+      replacements: { author: `%${author}%` },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while searching books by author."
       });
     });
 };

@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const BookCategory = db.bookCategories;
 const Op = db.Sequelize.Op;
 
@@ -127,6 +128,27 @@ exports.deleteAll = (req, res) => {
     .catch(err => {
       res.status(500).send({
         message: err.message || "Some error occurred while removing all BookCategories."
+      });
+    });
+};
+
+// Raw SQL 5: Получить все подкатегории заданной родительской категории (mapToModel)
+exports.findSubcategories = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    "SELECT bc.* FROM bookcategories bc WHERE bc.parent_category_id = :id ORDER BY bc.id",
+    {
+      model: BookCategory,
+      mapToModel: true,
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => {
+      res.status(500).send({
+        message: err.message || "Some error occurred while retrieving subcategories."
       });
     });
 };

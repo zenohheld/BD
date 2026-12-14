@@ -4,6 +4,7 @@ module.exports = app => {
 
   router.post("/", bookCategories.create);
   router.get("/", bookCategories.findAll);
+  router.get("/:id/subcategories", bookCategories.findSubcategories);
   router.get("/:id", bookCategories.findOne);
   router.put("/:id", bookCategories.update);
   router.delete("/:id", bookCategories.delete);

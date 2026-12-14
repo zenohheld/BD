@@ -1,4 +1,5 @@
 const db = require("../models");
+const { QueryTypes } = require("sequelize");
 const Order = db.orders;
 const Op = db.Sequelize.Op;
 
@@ -72,5 +73,54 @@ exports.deleteAll = (req, res) => {
     .then(nums => res.send({ message: `${nums} Orders were deleted successfully!` }))
     .catch(err => res.status(500).send({
       message: err.message || "Some error occurred while removing all Orders."
+    }));
+};
+
+// Raw SQL 6: Получить все заказы конкретного покупателя (mapToModel)
+exports.findByCustomer = (req, res) => {
+  const customerId = req.params.customerId;
+
+  db.sequelize.query(
+    "SELECT o.* FROM orders o WHERE o.customer_id = :customerId ORDER BY o.order_date DESC, o.id DESC",
+    {
+      model: Order,
+      mapToModel: true,
+      replacements: { customerId: customerId },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Some error occurred while retrieving customer orders."
+    }));
+};
+
+// Raw SQL 7: Получить детализацию заказа (книги, количество, цена, скидка, сумма)
+exports.getOrderDetails = (req, res) => {
+  const id = req.params.id;
+
+  db.sequelize.query(
+    `SELECT oi.order_id AS "orderId",
+            b.id AS "bookId",
+            b.title,
+            b.author,
+            oi.qty,
+            pi.price,
+            pi.discount_pct AS "discountPct",
+            ROUND(oi.qty * pi.price * (1 - pi.discount_pct / 100.0), 2) AS "lineTotal"
+     FROM orderitems oi
+     JOIN orders o ON o.id = oi.order_id
+     JOIN books b ON b.id = oi.book_id
+     LEFT JOIN pricelistitems pi ON pi.pricelist_id = o.pricelist_id AND pi.book_id = oi.book_id
+     WHERE oi.order_id = :id
+     ORDER BY b.id`,
+    {
+      replacements: { id: id },
+      type: QueryTypes.SELECT
+    }
+  )
+    .then(result => res.send(result))
+    .catch(err => res.status(500).send({
+      message: err.message || "Some error occurred while getting order details."
     }));
 };
