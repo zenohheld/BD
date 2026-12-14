@@ -5,7 +5,7 @@ const cors = require("cors");
 const app = express();
 
 const corsOptions = {
-  origin: "http://localhost:8081"
+  origin: "*"
 };
 
 app.use(cors(corsOptions));
@@ -24,6 +24,14 @@ db.sequelize.sync()
 app.get("/", (req, res) => {
   res.json({ message: "Welcome to bookstore-app application." });
 });
+
+require("./app/routes/book-category.routes")(app);
+require("./app/routes/book.routes")(app);
+require("./app/routes/customer.routes")(app);
+require("./app/routes/pricelist.routes")(app);
+require("./app/routes/order.routes")(app);
+require("./app/routes/pricelist-item.routes")(app);
+require("./app/routes/order-item.routes")(app);
 
 const PORT = process.env.NODE_DOCKER_PORT || 8080;
 app.listen(PORT, () => {
